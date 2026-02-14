@@ -1,0 +1,540 @@
+{
+  "name": "MoA Enterprise v4 — Multi-Model Stable",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        352
+      ],
+      "id": "4c71309b-ada2-4a42-b3da-e4d43a0875e8",
+      "name": "When Chat Message Received",
+      "webhookId": "802dfbeb-86c6-4ed5-964a-dae3ab501193"
+    },
+    {
+      "parameters": {
+        "model": "upstage/solar-pro-3:free",
+        "options": {
+          "temperature": 0.4
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        96,
+        208
+      ],
+      "id": "b29d018a-3a49-4121-9be7-bb67b6829f8e",
+      "name": "LLM — Solar Critic",
+      "credentials": {
+        "openRouterApi": {
+          "id": "H8joCEmH8Kf5ql6O",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "deepseek/deepseek-chat-v3.1",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        80,
+        480
+      ],
+      "id": "cd55ad72-a258-40e5-97fb-8c9ba0d3ac55",
+      "name": "LLM — RISEN Architect",
+      "credentials": {
+        "openRouterApi": {
+          "id": "AtJMprLL8pAyDzx8",
+          "name": "OpenRouter account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "nvidia/llama-3.1-nemotron-70b-instruct",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        144,
+        720
+      ],
+      "id": "382f8311-90a0-4937-b3ee-a5fb5d7588ea",
+      "name": "LLM — Nemotron Privacy",
+      "credentials": {
+        "openRouterApi": {
+          "id": "H8joCEmH8Kf5ql6O",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "qwen/qwen-2.5-72b-instruct",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        480
+      ],
+      "id": "3522b084-5c10-4733-8257-ef0d8fd72f2a",
+      "name": "LLM — Qwen Refiner",
+      "credentials": {
+        "openRouterApi": {
+          "id": "H8joCEmH8Kf5ql6O",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "text": "ROLE: Fact-Based Analyst\n\nVerify all factual claims strictly.\n\nInput:\n{{ $json.chatInput }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1,
+      "position": [
+        224,
+        -176
+      ],
+      "id": "e8eb72f3-be62-4afd-a92b-7ae18bf496fc",
+      "name": "Agent 1 — Fact Analyst"
+    },
+    {
+      "parameters": {
+        "text": "ROLE: Skeptical Critic\n\nFind weaknesses, contradictions, unrealistic assumptions.\n\nInput:\n{{ $json.chatInput }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1,
+      "position": [
+        224,
+        80
+      ],
+      "id": "e7e9905f-123a-4ef7-91d1-2d590d50c962",
+      "name": "Agent 2 — Skeptical Critic"
+    },
+    {
+      "parameters": {
+        "text": "ROLE: RISEN Architect\n\nValidate structure integrity.\n\nInput:\n{{ $json.chatInput }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1,
+      "position": [
+        208,
+        304
+      ],
+      "id": "03edde6b-088f-4f9d-9e55-940cd40b78cd",
+      "name": "Agent 3 — RISEN Architect"
+    },
+    {
+      "parameters": {
+        "text": "ROLE: Privacy Auditor\n\nDetect leakage risks.\n\nInput:\n{{ $json.chatInput }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1,
+      "position": [
+        208,
+        576
+      ],
+      "id": "b1687335-5c85-4858-b836-0e6fb1c212ba",
+      "name": "Agent 4 — Privacy Auditor"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        608,
+        0
+      ],
+      "id": "c8da6069-a8a5-4db4-98e5-c10e972d49dc",
+      "name": "Merge All Agents"
+    },
+    {
+      "parameters": {
+        "prompt": "={{ $json.text }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        256
+      ],
+      "id": "4f91d28e-b30e-4020-9264-9034b4bb157e",
+      "name": "Final Refiner"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Добавляем новое поле к каждому объекту входного массива\nconst output = [];\n\nfor (const item of $input.all()) {\n  output.push({\n    json: {\n      ...item,        // сохраняем все существующие поля (например text)\n      myNewField: 1   // добавляем новое поле\n    }\n  });\n}\n\nreturn output;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1888,
+        256
+      ],
+      "id": "affd16af-07ce-4012-b637-9efe3b6c7b1f",
+      "name": "Deterministic Privacy Scan"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        2112,
+        256
+      ],
+      "id": "1549efc9-1f80-415c-9649-927da195ec15",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "model": "arcee-ai/trinity-large-preview:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1168,
+        384
+      ],
+      "id": "2a80f91f-9763-4745-a61a-5b216bac8f01",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "H8joCEmH8Kf5ql6O",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "deepseek/deepseek-chat",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        112,
+        -48
+      ],
+      "id": "520c83e3-f5f2-4c63-b3d4-84e3c8588a0e",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "H8joCEmH8Kf5ql6O",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        608,
+        256
+      ],
+      "id": "b5e97a22-0107-44b9-91fa-46a36cccd165",
+      "name": "Merge"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        976,
+        192
+      ],
+      "id": "318a8117-1017-4a1e-8b68-d2cf2acf26a0",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=ROLE: Synthesis Expert with Mandatory Fact-Checking\n\nINSTRUCTION:\nSynthesize these 4 refined agent outputs into ONE superior RISEN prompt:\n\n{{ $json.output[0] }}\n{{ $json.output[1] }}\n{{ $json.output[2] }}\n{{ $json.output[3] }}\n\nMANDATORY RULES:\n1. BEFORE synthesis: Cross-check EVERY factual claim against OpenRouter documentation at https://openrouter.ai/models\n   - If claim not verified → replace with \"[FACT REQUIRES VERIFICATION]\"\n2. Resolve contradictions by choosing the MOST conservative option (e.g., 'no free API endpoint' vs 'free endpoint exists')\n3. Preserve ALL privacy constraints from Agent 4\n4. Structure STRICTLY as RISEN:\n   ### Role\n   ### Instruction\n   ### Steps\n   ### End Goal\n   ### Narrowing of Scope\n5. After synthesis: Self-critique your output (list 3 weaknesses + fixes)\n\nOUTPUT FORMAT:\n[RISEN PROMPT]\n\n---\nSELF-CRITIQUE:\n- Weakness 1: ...\n- Weakness 2: ...\n- Weakness 3: ...\nQuality Score: X/10",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1488,
+        0
+      ],
+      "id": "f6e4ad36-bfe2-40ad-a36c-0d527d193588",
+      "name": "Synthesis + Self-Critique"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "output"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        32
+      ],
+      "id": "c6499d88-c63c-42c8-808c-32e7dca68a19",
+      "name": "Aggregate Refined Outputs"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Chat Message Received": {
+      "main": [
+        [
+          {
+            "node": "Agent 3 — RISEN Architect",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Agent 2 — Skeptical Critic",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Agent 1 — Fact Analyst",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Agent 4 — Privacy Auditor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent 1 — Fact Analyst": {
+      "main": [
+        [
+          {
+            "node": "Merge All Agents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent 2 — Skeptical Critic": {
+      "main": [
+        [
+          {
+            "node": "Merge All Agents",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge All Agents": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Refiner": {
+      "main": [
+        [
+          {
+            "node": "Deterministic Privacy Scan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deterministic Privacy Scan": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Synthesis + Self-Critique",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent 1 — Fact Analyst",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM — Solar Critic": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent 2 — Skeptical Critic",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM — RISEN Architect": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent 3 — RISEN Architect",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent 3 — RISEN Architect": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent 4 — Privacy Auditor": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "LLM — Nemotron Privacy": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent 4 — Privacy Auditor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Refined Outputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM — Qwen Refiner": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Final Refiner",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthesis + Self-Critique": {
+      "main": [
+        [
+          {
+            "node": "Final Refiner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Refined Outputs": {
+      "main": [
+        [
+          {
+            "node": "Synthesis + Self-Critique",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "54b33e07-eb22-4de4-8891-4b7c4e6d736d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ab2f3148efabf1a50e8cbf1d56b8f18e7d3161846f871ea3c90e3e626b1c7337"
+  },
+  "id": "PQI73Qjzj77r3Y5P",
+  "tags": []
+}
